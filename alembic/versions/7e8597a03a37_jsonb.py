@@ -15,8 +15,14 @@ from alembic import op
 from sqlalchemy import func, select, text, update
 from sqlmodel import Session, SQLModel
 
-from form_fields.jsonb_form_fields import FORMS, SKIP, Skip
-from radar_models.radar3 import Option
+from form_fields.jsonb_form_fields import (
+    COUNTRY_CODES,
+    COUNTRY_OPTIONS,
+    FORMS,
+    SKIP,
+    Skip,
+)
+from radar_models.radar3 import Country, Option
 
 revision: str = "7e8597a03a37"
 down_revision: str | Sequence[str] | None = "b1fc3e475c02"
@@ -28,6 +34,7 @@ log = logging.getLogger("alembic.runtime.migration")
 FormFields = dict[str, str | type[SQLModel] | Skip]
 FormCasts = dict[str, Callable[[Any], Any]]
 OPTION_ID = f"{Option.__tablename__}.id"
+COUNTRY_CODE = f"{Country.__tablename__}.country_code"
 
 TABLES = list(
     dict.fromkeys(
@@ -44,6 +51,15 @@ def option_fields(model: type[SQLModel]) -> set[str]:
         column.name
         for column in model.__table__.columns
         if any(key.target_fullname == OPTION_ID for key in column.foreign_keys)
+    }
+
+
+def country_fields(model: type[SQLModel]) -> set[str]:
+    """The model's fields with a foreign key to country.country_code."""
+    return {
+        column.name
+        for column in model.__table__.columns
+        if any(key.target_fullname == COUNTRY_CODE for key in column.foreign_keys)
     }
 
 
@@ -84,6 +100,25 @@ def load_options(session: Session) -> dict[tuple[str, str], int]:
     }
 
 
+def load_country_codes(session: Session) -> dict[str, str | None]:
+    """Returns the radar 3 country code of each answer in COUNTRY_OPTIONS, by
+    the answer. An answer whose label is in COUNTRY_CODES gets the code given
+    there (None: the answer names no country), with no lookup in the country
+    table. Any other answer's label is looked up by name in the country table,
+    and must match a name there exactly: an answer whose label is in neither
+    is left out."""
+    codes = dict(
+        session.execute(select(Country.country_name, Country.country_code)).all()
+    )
+    found: dict[str, str | None] = {}
+    for answer, label in COUNTRY_OPTIONS.items():
+        if label in COUNTRY_CODES:
+            found[answer] = COUNTRY_CODES[label]
+        elif label in codes:
+            found[answer] = codes[label]
+    return found
+
+
 def as_store_value(value: Any) -> str:
     """Returns value as text the way PostgreSQL's ->> gives it, which is how
     seed_form_options read each option's store value: text as it is, anything
@@ -96,8 +131,16 @@ def check_forms() -> None:
     """Checks that every field FORMS maps a key to is a field of that form's
     model, as model_validate ignores a field the model does not have; that
     every option table it maps a key to points at the form's table and has an
-    option_id; and that every key FORMS gives a cast for is a key it maps and
-    does not skip."""
+    option_id; that every key FORMS gives a cast for is a key it maps and
+    does not skip; and that every label COUNTRY_CODES gives a code for is a
+    label in COUNTRY_OPTIONS, as one that is not would never be used."""
+    unknown_labels = COUNTRY_CODES.keys() - set(COUNTRY_OPTIONS.values())
+    if unknown_labels:
+        raise ValueError(
+            "COUNTRY_CODES has labels that are not in COUNTRY_OPTIONS: "
+            + "; ".join(sorted(unknown_labels))
+        )
+
     for form_id, (model, fields, casts) in FORMS.items():
         unknown = {
             key: field
@@ -146,6 +189,31 @@ def option_id(
     return options[f"{entry['slug']}.{key}", as_store_value(value)]
 
 
+def country_code(
+    entry: Mapping[str, Any],
+    key: str,
+    value: Any,
+    country_codes: dict[str, str | None],
+) -> str | None:
+    """The code of the country value names, from load_country_codes; None if
+    value names no country."""
+    answer = as_store_value(value)
+    if answer in country_codes:
+        return country_codes[answer]
+    where = f"radar 2 entry {entry['id']} ({entry['slug']}) has {key} {value!r}"
+    if answer not in COUNTRY_OPTIONS:
+        raise ValueError(f"{where}, which is not an answer in COUNTRY_OPTIONS")
+    unmatched = [
+        label for other, label in COUNTRY_OPTIONS.items() if other not in country_codes
+    ]
+    raise ValueError(
+        f"{where} ({COUNTRY_OPTIONS[answer]}), which is not exactly a name in "
+        "the country table: add it to COUNTRY_CODES with its country code, or "
+        "None. Every label in COUNTRY_OPTIONS that is in neither: "
+        f"{'; '.join(unmatched)}"
+    )
+
+
 def copy_form(
     session: Session,
     form_id: int,
@@ -153,12 +221,15 @@ def copy_form(
     fields: FormFields,
     casts: FormCasts,
     options: dict[tuple[str, str], int],
+    country_codes: dict[str, str | None],
 ) -> int:
     """Copies form form_id's entries into model's table, one row per entry,
     with each key in the entry's data in the model field fields maps it to,
-    other than keys it maps to SKIP, which are left out, cast first if casts has a cast for the key, and looked up in options if
-    the field holds an option; then adds a row to the option table a key is
-    mapped to for each of its answers. Returns how many entries it copied."""
+    other than keys it maps to SKIP, which are left out, cast first if casts
+    has a cast for the key, looked up in options if the field holds an option,
+    and in country_codes if it holds a country; then adds a row to the option
+    table a key is mapped to for each of its answers. Returns how many entries
+    it copied."""
     entries = session.execute(
         text("""
         SELECT
@@ -175,6 +246,7 @@ def copy_form(
     ).mappings()
 
     holds_option = option_fields(model)
+    holds_country = country_fields(model)
     rows: list[tuple[SQLModel, list[tuple[type[SQLModel], int]]]] = []
     for entry in entries:
         data = entry["data"] or {}
@@ -204,6 +276,8 @@ def copy_form(
                 continue
             if value is not None and field in holds_option:
                 value = option_id(entry, key, value, options)
+            elif value is not None and field in holds_country:
+                value = country_code(entry, key, value, country_codes)
             row[field] = value
 
         rows.append((model.model_validate(row), answers))
@@ -261,8 +335,11 @@ def upgrade() -> None:
         with Session(bind=bind) as session:
             trim_options(session)
             options = load_options(session)
+            country_codes = load_country_codes(session)
             for form_id, (model, fields, casts) in reversed(FORMS.items()):
-                count = copy_form(session, form_id, model, fields, casts, options)
+                count = copy_form(
+                    session, form_id, model, fields, casts, options, country_codes
+                )
                 log.info(
                     "%s: %s rows copied from form %d's entries",
                     model.__tablename__,

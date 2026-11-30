@@ -8,7 +8,8 @@ def strip_non_utf8(value: str) -> str:
     value = value.encode("utf-8", errors="ignore").decode("utf-8")
     # Drop the replacement char left by earlier bad decodes, and control chars
     return "".join(
-        ch for ch in value
+        ch
+        for ch in value
         if ch != "\ufffd" and (ch.isspace() or unicodedata.category(ch)[0] != "C")
     )
 

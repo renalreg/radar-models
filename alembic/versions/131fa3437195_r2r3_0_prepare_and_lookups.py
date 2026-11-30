@@ -14,7 +14,7 @@ from alembic import op
 from sqlalchemy import text
 from sqlmodel import Session
 
-from form_fields.jsonb_form_fields  import SKIPPED_FORMS, SKIPPED_GROUPS
+from form_fields.jsonb_form_fields import SKIPPED_FORMS, SKIPPED_GROUPS
 from radar_models.radar3 import (
     DataSource,
     FrontPageStat,
@@ -215,7 +215,7 @@ def seed_form_options(session: Session) -> None:
     seen: set[tuple[str, str]] = set()
     for slug, field_name, store_value, display_label in rows:
         key = (form_option_group(slug, field_name), store_value)
-        if key in seen or (slug==SKIPPED_FORMS) or key[0] in SKIPPED_GROUPS:
+        if key in seen or (slug == SKIPPED_FORMS) or key[0] in SKIPPED_GROUPS:
             continue
         seen.add(key)
         session.add(

@@ -13,6 +13,12 @@ FORMS maps a radar 2 form id to (model, fields, casts):
 A field with a foreign key to option.id gets the id of the answer's option,
 not the answer.
 
+A field with a foreign key to country.country_code gets the code of the
+country the answer names, not the answer: COUNTRY_OPTIONS gives the country's
+name for the answer, and COUNTRY_CODES the code for that name; a name not in
+COUNTRY_CODES must be in radar 3's country table exactly as it is written
+here, which then gives the code.
+
 
 Lives in versions/form_fields/, not versions/ itself, as Alembic loads every
 .py file in versions/ as a migration.
@@ -26,23 +32,43 @@ from radar_models.radar3 import (
     HADS,
     IPOS,
     PAM,
+    AdditionalInvestigations,
     AdultEQ5D5L,
     AdverseEvent,
     Anthropometric,
+    Avacopan,
+    AvacopanOption,
+    BaselineClinicBpMeasurements,
+    CakutClinicalPicture,
+    CakutClinicalPictureOption,
+    CakutSurginter,
     CalciphylaxisAssessment,
     CalciphylaxisAssessmentOption,
     CancerTumour,
     CKDAfricaGenetic,
     CKDAfricaRiskFactor,
+    CKDClinicalPicture,
     ClinicalLetter,
+    CmvAntiviralResistance,
+    CmvEpisodes,
+    CmvEpisodesOption,
+    CmvSummary,
+    CmvSummaryOption,
+    CoreDataCheck,
     CystinosisAdultVisit,
     CystinosisPaedVisit,
     CystinosisPaedVisitOption,
+    DentAndLoweAssessment,
+    DentAndLoweAssessmentOption,
     DiabeticComplication,
     EthnicOrigin,
     HSPAssessment,
+    HypertensionHistory,
+    HypertensionHistoryOption,
     IGAResearch,
     IGAResearchOption,
+    LupusReview,
+    NonRenalPath,
     NurtureFamilyHistory,
     NurtureVisit,
     PaedsCHU9D,
@@ -54,35 +80,13 @@ from radar_models.radar3 import (
     RituximabFollowUpAssessmentOption,
     RituximabToxicity,
     RituximabToxicityOption,
-    SampleInventory,
+    SecondaryDiagnosisHypertension,
     SixCIT,
     SocioEconomic,
+    StatusChange,
     TubeSample,
-    DentAndLoweAssessment,
-    DentAndLoweAssessmentBase,
-    DentAndLoweAssessmentOption,
-    CKDClinicalPicture,
-    Avacopan,
-    AvacopanOption,
     VasculitisDetail,
     VasculitisMeds,
-    CakutClinicalPicture,
-    CakutClinicalPictureOption,
-    CakutSurginter,
-    LupusReview,
-    NonRenalPath,
-    CmvSummary,
-    CmvSummaryOption,
-    CmvAntiviralResistance,
-    CmvEpisodesOption,
-    CmvEpisodes,
-    CoreDataCheck,
-    StatusChange,
-    SecondaryDiagnosisHypertension,
-    BaselineClinicBpMeasurements,
-    HypertensionHistoryOption,
-    HypertensionHistory,
-    AdditionalInvestigations,
 )
 
 
@@ -96,8 +100,10 @@ class Skip:
 SKIP = Skip()
 
 
-_YES = {"y", "yes", "YES",'Yes'}
-_NO = {"n", "no", "NO",'No'}
+_YES = {"y", "yes", "YES", "Yes"}
+_NO = {"n", "no", "NO", "No"}
+
+
 def yes_no(value: Any) -> bool | None:
     """A yes/no answer as a bool: "y", "yes" and "YES" are True; "n", "no"
     and "NO" are False. An empty answer (None, "" or only whitespace) is None.
@@ -117,6 +123,7 @@ def yes_no(value: Any) -> bool | None:
         return False
     raise ValueError(f"expected one of y, n, yes, no, YES, NO, got {value!r}")
 
+
 def single_answer(value: Any) -> Any:
     """The answer of a checkbox list with one box, so it can be looked up as a
     single option: ["x"] is "x", [] is None (not ticked)."""
@@ -127,6 +134,7 @@ def single_answer(value: Any) -> Any:
     if len(value) > 1:
         raise ValueError(f"expected at most one answer, got {value!r}")
     return value[0] if value else None
+
 
 def single_answer_checkbox(value: Any) -> bool | None:
     """The answer of a checkbox list with one box: "." or ["."] is True;
@@ -141,9 +149,9 @@ def single_answer_checkbox(value: Any) -> bool | None:
         raise TypeError(f"expected a list, got {type(value).__name__}")
     if answer is None:
         return None
-    if answer == ".":
+    if answer == "." or answer == "1":
         return True
-    raise ValueError(f'expected "." or null, got {answer!r}')
+    raise ValueError(f'expected "." or null, got {value}')
 
 
 def join_text(value: Any) -> str:
@@ -544,6 +552,220 @@ SAMPLE_INVENTORY_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
 IGA_RESEARCH_FIELDS = {
     "date": "assessment_date",
     "registeredOn": IGAResearchOption,
+}
+
+# Each answer radar 2's country lists store (countryofbirthpatient and the
+# ethnicorigin* keys) -> the name of the country it stands for, from those
+# lists' options.
+COUNTRY_OPTIONS = {
+    "1": "Unknown",
+    "2": "Other",
+    "3": "Afghanistan",
+    "4": "Albania",
+    "5": "Algeria",
+    "6": "Andorra",
+    "7": "Angola",
+    "8": "Antigua and Barbuda",
+    "9": "Argentina",
+    "10": "Armenia",
+    "11": "Australia",
+    "12": "Austria",
+    "13": "Azerbaijan",
+    "14": "Bahamas",
+    "15": "Bahrain",
+    "16": "Bangladesh",
+    "17": "Barbados",
+    "18": "Belarus",
+    "19": "Belgium",
+    "20": "Belize",
+    "21": "Benin",
+    "22": "Bhutan",
+    "23": "Bolivia",
+    "24": "Bosnia and Herzegovina",
+    "25": "Botswana",
+    "26": "Brazil",
+    "27": "Brunei",
+    "28": "Bulgaria",
+    "29": "Burkina Faso",
+    "30": "Burundi",
+    "31": "Côte d'Ivoire (Ivory Coast)",
+    "32": "Cabo Verde",
+    "33": "Cambodia",
+    "34": "Cameroon",
+    "35": "Canada",
+    "36": "Central African Republic",
+    "37": "Chad",
+    "38": "Chile",
+    "39": "China",
+    "40": "Colombia",
+    "41": "Comoros",
+    "42": "Congo (Congo-Brazzaville)",
+    "43": "Costa Rica",
+    "44": "Croatia",
+    "45": "Cuba",
+    "46": "Cyprus",
+    "47": "Czechia (Czech Republic)",
+    "48": "Democratic Republic of the Congo",
+    "49": "Denmark",
+    "50": "Djibouti",
+    "51": "Dominica",
+    "52": "Dominican Republic",
+    "53": "Ecuador",
+    "54": "Egypt",
+    "55": "El Salvador",
+    "56": "Equatorial Guinea",
+    "57": "Eritrea",
+    "58": "Estonia",
+    "59": "Eswatini",
+    "60": "Ethiopia",
+    "61": "Fiji",
+    "62": "Finland",
+    "63": "France",
+    "64": "Gabon",
+    "65": "Gambia",
+    "66": "Georgia",
+    "67": "Germany",
+    "68": "Ghana",
+    "69": "Greece",
+    "70": "Grenada",
+    "71": "Guatemala",
+    "72": "Guinea",
+    "73": "Guinea-Bissau",
+    "74": "Guyana",
+    "75": "Haiti",
+    "76": "Holy See",
+    "77": "Honduras",
+    "78": "Hungary",
+    "79": "Iceland",
+    "80": "India",
+    "81": "Indonesia",
+    "82": "Iran",
+    "83": "Iraq",
+    "84": "Ireland",
+    "85": "Israel",
+    "86": "Italy",
+    "87": "Jamaica",
+    "88": "Japan",
+    "89": "Jordan",
+    "90": "Kazakhstan",
+    "91": "Kenya",
+    "92": "Kiribati",
+    "93": "Kuwait",
+    "94": "Kyrgyzstan",
+    "95": "Laos",
+    "96": "Latvia",
+    "97": "Lebanon",
+    "98": "Lesotho",
+    "99": "Liberia",
+    "100": "Libya",
+    "101": "Liechtenstein",
+    "102": "Lithuania",
+    "103": "Luxembourg",
+    "104": "Madagascar",
+    "105": "Malawi",
+    "106": "Malaysia",
+    "107": "Maldives",
+    "108": "Mali",
+    "109": "Malta",
+    "110": "Marshall Islands",
+    "111": "Mauritania",
+    "112": "Mauritius",
+    "113": "Mexico",
+    "114": "Micronesia",
+    "115": "Moldova",
+    "116": "Monaco",
+    "117": "Mongolia",
+    "118": "Montenegro",
+    "119": "Morocco",
+    "120": "Mozambique",
+    "121": "Myanmar (formerly Burma)",
+    "122": "Namibia",
+    "123": "Nauru",
+    "124": "Nepal",
+    "125": "Netherlands",
+    "126": "New Zealand",
+    "127": "Nicaragua",
+    "128": "Niger",
+    "129": "Nigeria",
+    "130": "North Korea",
+    "131": "North Macedonia",
+    "132": "Norway",
+    "133": "Oman",
+    "134": "Pakistan",
+    "135": "Palau",
+    "136": "Palestine State",
+    "137": "Panama",
+    "138": "Papua New Guinea",
+    "139": "Paraguay",
+    "140": "Peru",
+    "141": "Philippines",
+    "142": "Poland",
+    "143": "Portugal",
+    "144": "Qatar",
+    "145": "Romania",
+    "146": "Russia",
+    "147": "Rwanda",
+    "148": "Saint Kitts and Nevis",
+    "149": "Saint Lucia",
+    "150": "Saint Vincent and the Grenadines",
+    "151": "Samoa",
+    "152": "San Marino",
+    "153": "Sao Tome and Principe",
+    "154": "Saudi Arabia",
+    "155": "Senegal",
+    "156": "Serbia",
+    "157": "Seychelles",
+    "158": "Sierra Leone",
+    "159": "Singapore",
+    "160": "Slovakia",
+    "161": "Slovenia",
+    "162": "Solomon Islands",
+    "163": "Somalia",
+    "164": "South Africa",
+    "165": "South Korea",
+    "166": "South Sudan",
+    "167": "Spain",
+    "168": "Sri Lanka",
+    "169": "Sudan",
+    "170": "Suriname",
+    "171": "Sweden",
+    "172": "Switzerland",
+    "173": "Syria",
+    "174": "Tajikistan",
+    "175": "Tanzania",
+    "176": "Thailand",
+    "177": "Timor-Leste",
+    "178": "Togo",
+    "179": "Tonga",
+    "180": "Trinidad and Tobago",
+    "181": "Tunisia",
+    "182": "Turkey",
+    "183": "Turkmenistan",
+    "184": "Tuvalu",
+    "185": "Uganda",
+    "186": "Ukraine",
+    "187": "United Arab Emirates",
+    "188": "United Kingdom",
+    "189": "United States of America",
+    "190": "Uruguay",
+    "191": "Uzbekistan",
+    "192": "Vanuatu",
+    "193": "Venezuela",
+    "194": "Vietnam",
+    "195": "Yemen",
+    "196": "Zambia",
+    "197": "Zimbabwe",
+}
+
+# A label in COUNTRY_OPTIONS -> the radar 3 country code it is copied as, or
+# None for an answer that names no country, copied as null. A label here is not
+# looked up in the country table; any other label must be in it, exactly.
+COUNTRY_CODES: dict[str, str | None] = {
+    "Unknown": None,
+    "Other": None,
+    "Democratic Republic of the Congo": "CD",
+    "United States of America": "US",
+    "Eswatini": "SZ",
 }
 
 ETHNIC_ORIGIN_FIELDS = {
@@ -1560,11 +1782,9 @@ FORMS = {
     53: (AdditionalInvestigations, ADDITIONAL_INVESTIGATIONS_FIELDS, {}),
 }
 
-SKIPPED_FORMS=[
-    'rituximab-visits','test2','cysttest','cyst2','cyst3'
-]
+SKIPPED_FORMS = ["rituximab-visits", "test2", "cysttest", "cyst2", "cyst3"]
 
-SKIPPED_GROUPS= [
+SKIPPED_GROUPS = [
     "cakutclinicalpicture.bladdercatheterisation",
     "cakutclinicalpicture.bladdernormal",
     "cakutclinicalpicture.dmsascan",
@@ -1673,7 +1893,7 @@ SKIPPED_GROUPS= [
     "test2.sdhctest",
     "test2.sdhdtest",
     "test2.vhltest",
-        "cakutclinicalpicture.voidingdifficulties",
+    "cakutclinicalpicture.voidingdifficulties",
     "lupusreview.azathioprinemedstopped",
     "lupusreview.azathioprinenewmed",
     "lupusreview.belimumabinfsel",
@@ -1712,4 +1932,8 @@ SKIPPED_GROUPS= [
     "vasmeds.obinutuzumabinfsel",
     "vasmeds.prednisoloneinfsel",
     "vasmeds.rituximabinfsel",
+    "origin.countryofbirthpatient",
+    "origin.ethnicoriginfather",
+    "origin.ethnicoriginmother",
+    "origin.ethnicoriginpatient",
 ]

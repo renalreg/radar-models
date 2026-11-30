@@ -1244,11 +1244,17 @@ class EQ5DYRead(EQ5DYBase, HasId):
 class EthnicOriginBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     assessment_date: date
-    country_of_birth: int | None = None
+    country_of_birth: str | None = Field(
+        default=None, foreign_key="country.country_code"
+    )
     year_of_emigration: int | None = Field(default=None, nullable=True)
-    ethnic_origin: int | None = None
-    ethnic_origin_father: int | None = None
-    ethnic_origin_mother: int | None = None
+    ethnic_origin: str | None = Field(default=None, foreign_key="country.country_code")
+    ethnic_origin_father: str | None = Field(
+        default=None, foreign_key="country.country_code"
+    )
+    ethnic_origin_mother: str | None = Field(
+        default=None, foreign_key="country.country_code"
+    )
 
 
 class EthnicOrigin(EthnicOriginBase, BigIntPK, table=True):
