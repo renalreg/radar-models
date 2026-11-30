@@ -12,7 +12,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from alembic import op
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text, update
 from sqlmodel import Session, SQLModel
 
 from form_fields.jsonb_form_fields import FORMS, SKIP, Skip
@@ -55,6 +55,24 @@ def parent_field(option_table: type[SQLModel], model: type[SQLModel]) -> str | N
     return None
 
 
+def trim(column: Any) -> Any:
+    """The column's text with leading and trailing whitespace removed (spaces,
+    tabs and line breaks, as Python's str.strip does)."""
+    return func.regexp_replace(column, r"^\s+|\s+$", "", "g")
+
+
+def trim_options(session: Session) -> None:
+    """Removes leading and trailing whitespace from every radar 3 option's
+    display label and store value."""
+    session.execute(
+        update(Option).values(
+            display_label=trim(Option.display_label),
+            store_value=trim(Option.store_value),
+        )
+    )
+    session.flush()
+
+
 def load_options(session: Session) -> dict[tuple[str, str], int]:
     """Returns every radar 3 option's id, by its option group and store
     value."""
@@ -69,8 +87,9 @@ def load_options(session: Session) -> dict[tuple[str, str], int]:
 def as_store_value(value: Any) -> str:
     """Returns value as text the way PostgreSQL's ->> gives it, which is how
     seed_form_options read each option's store value: text as it is, anything
-    else as JSON (1, 1.5, true)."""
-    return value if isinstance(value, str) else json.dumps(value)
+    else as JSON (1, 1.5, true), with leading and trailing whitespace removed
+    to match trim_options."""
+    return (value if isinstance(value, str) else json.dumps(value)).strip()
 
 
 def check_forms() -> None:
@@ -240,6 +259,7 @@ def upgrade() -> None:
                 model.__table__.create(bind)
 
         with Session(bind=bind) as session:
+            trim_options(session)
             options = load_options(session)
             for form_id, (model, fields, casts) in reversed(FORMS.items()):
                 count = copy_form(session, form_id, model, fields, casts, options)

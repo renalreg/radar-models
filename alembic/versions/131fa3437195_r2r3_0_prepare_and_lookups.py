@@ -221,8 +221,8 @@ def seed_form_options(session: Session) -> None:
             Option.model_validate(
                 {
                     "option_group": key[0],
-                    "display_label": display_label,
-                    "store_value": store_value,
+                    "display_label": display_label.strip(),
+                    "store_value": store_value.strip(),
                 }
             )
         )
