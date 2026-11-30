@@ -111,7 +111,7 @@ def copy_salt_wasting(session: Session) -> None:
             salt.other_neurological_problem_text,
             salt.joint_problems,  
             salt.joint_problems_age,
-            salt.x_ray_abnormalitiess,  
+            salt.x_ray_abnormalities,  
             salt.chondrocalcinosis,  
             salt.other_x_ray_abnormality,  
             salt.other_x_ray_abnormality_text
