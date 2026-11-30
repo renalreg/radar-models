@@ -1822,9 +1822,7 @@ class LiverTransplantIndicatorRead(LiverTransplantIndicatorBase, HasId):
 
 
 class cyclophosphamide_8(SQLModel):
-    cyclophosphamide_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_cyclophosphamide_inf_sel: bool | None = None
     cyclophosphamide_date_1: date | None = None
     cyclophosphamide_dose_1: float | None = None
     cyclophosphamide_date_2: date | None = None
@@ -1844,9 +1842,7 @@ class cyclophosphamide_8(SQLModel):
 
 
 class methylprednisolone_8(SQLModel):
-    methylprednisolone_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_methylprednisolone_inf_sel: bool | None = None
     methylprednisolone_date_1: date | None = None
     methylprednisolone_dose_1: float | None = None
     methylprednisolone_date_2: date | None = None
@@ -1870,9 +1866,7 @@ class methylprednisolone_8(SQLModel):
 
 
 class rituximab_8(SQLModel):
-    rituximab_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_rituximab_inf_sel: bool | None = None
     rituximab_inf_date_1: date | None = None
     rituximab_inf_dose_1: float | None = None
     rituximab_inf_date_2: date | None = None
@@ -1892,9 +1886,7 @@ class rituximab_8(SQLModel):
 
 
 class prednisolone_8(SQLModel):
-    prednisolone_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_prednisolone_newmed: bool | None = None
     prednisolone_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -1921,9 +1913,7 @@ class prednisolone_8(SQLModel):
 
 
 class obinutuzumab_inf_6(SQLModel):
-    obinutuzumab_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_obinutuzumab_inf_sel: bool | None = None
     obinutuzumab_inf_date_1: date | None = None
     obinutuzumab_inf_dose_1: float | None = None
     obinutuzumab_inf_date_2: date | None = None
@@ -1960,9 +1950,7 @@ class LupusReviewBase(
     flaredate_3: date | None = None
     pregancy_number: int | None = None
     has_infusion_confirmation: bool | None = None
-    belimumab_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_belimumab_inf_sel: bool | None = None
     belimumab_inf_given_date_1: date | None = None
     belimumab_inf_dose_1: float | None = None
     belimumab_inf_given_date_2: date | None = None
@@ -1981,9 +1969,7 @@ class LupusReviewBase(
     belimumab_inf_dose_8: float | None = None
 
     has_new_med_confirmation: bool | None = None
-    azathioprine_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_azathioprine_newmed: bool | None = None
     azathioprine_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -1994,9 +1980,7 @@ class LupusReviewBase(
     azathioprine_newmed_startdate_3: date | None = None
     azathioprine_newmed_enddate_3: date | None = None
 
-    belimumab_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_belimumab_newmed: bool | None = None
     belimumab_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2007,9 +1991,7 @@ class LupusReviewBase(
     belimumab_newmed_startdate_3: date | None = None
     belimumab_newmed_enddate_3: date | None = None
 
-    ciclosporin_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_ciclosporin_newmed: bool | None = None
     ciclosporin_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2020,9 +2002,7 @@ class LupusReviewBase(
     ciclosporin_newmed_startdate_3: date | None = None
     ciclosporin_newmed_enddate_3: date | None = None
 
-    cyclophosphamide_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_cyclophosphamide_newmed: bool | None = None
     cyclophosphamide_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2033,9 +2013,7 @@ class LupusReviewBase(
     cyclophosphamide_newmed_startdate_3: date | None = None
     cyclophosphamide_newmed_enddate_3: date | None = None
 
-    hydroxychloroquine_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_hydroxychloroquine_newmed: bool | None = None
     hydroxychloroquine_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2048,9 +2026,7 @@ class LupusReviewBase(
     hydroxychloroquine_newmed_startdate_4: date | None = None
     hydroxychloroquine_newmed_enddate_4: date | None = None
 
-    leflunomide_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_leflunomide_newmed: bool | None = None
     leflunomide_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2061,9 +2037,7 @@ class LupusReviewBase(
     leflunomide_newmed_startdate_3: date | None = None
     leflunomide_newmed_enddate_3: date | None = None
 
-    methotrexate_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_methotrexate_newmed: bool | None = None
     methotrexate_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2074,9 +2048,7 @@ class LupusReviewBase(
     methotrexate_newmed_startdate_3: date | None = None
     methotrexate_newmed_enddate_3: date | None = None
 
-    mycophenolate_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_mycophenolate_newmed: bool | None = None
     mycophenolate_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2089,9 +2061,7 @@ class LupusReviewBase(
     mycophenolate_newmed_startdate_4: date | None = None
     mycophenolate_newmed_enddate_4: date | None = None
 
-    mycophenolicacid_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_mycophenolicacid_newmed: bool | None = None
     mycophenolicacid_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2104,9 +2074,7 @@ class LupusReviewBase(
     mycophenolicacid_newmed_startdate_4: date | None = None
     mycophenolicacid_newmed_enddate_4: date | None = None
 
-    tacrolimus_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_tacrolimus_newmed: bool | None = None
     tacrolimus_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2119,9 +2087,7 @@ class LupusReviewBase(
     tacrolimus_newmed_startdate_4: date | None = None
     tacrolimus_newmed_enddate_4: date | None = None
 
-    voclosporin_newmed_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_voclosporin_newmed: bool | None = None
     voclosporin_indication_1_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2135,63 +2101,39 @@ class LupusReviewBase(
     voclosporin_newmed_enddate_4: date | None = None
 
     has_med_stopped: bool | None = None
-    azathioprine_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_azathioprine_med_stopped: bool | None = None
     azathioprine_med_stopped_enddate: date | None = None
-    belimumab_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_belimumab_med_stopped: bool | None = None
     belimumab_med_stopped_enddate: date | None = None
 
-    ciclosporin_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_ciclosporin_med_stopped: bool | None = None
     ciclosporin_med_stopped_enddate: date | None = None
 
-    cyclophosphamide_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_cyclophosphamide_med_stopped: bool | None = None
     cyclophosphamide_med_stopped_enddate: date | None = None
 
-    hydroxychloroquine_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_hydroxychloroquine_med_stopped: bool | None = None
     hydroxychloroquine_med_stopped_enddate: date | None = None
 
-    leflunomide_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_leflunomide_med_stopped: bool | None = None
     leflunomide_med_stopped_enddate: date | None = None
 
-    methotrexate_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_methotrexate_med_stopped: bool | None = None
     methotrexate_med_stopped_enddate: date | None = None
 
-    mycophenolate_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_mycophenolate_med_stopped: bool | None = None
     mycophenolate_med_stopped_enddate: date | None = None
 
-    mycophenolicacid_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_mycophenolicacid_med_stopped: bool | None = None
     mycophenolicacid_med_stopped_enddate: date | None = None
 
-    prednisolone_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_prednisolone_med_stopped: bool | None = None
     prednisolone_med_stopped_enddate: date | None = None
 
-    tacrolimus_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_tacrolimus_med_stopped: bool | None = None
     tacrolimus_med_stopped_enddate: date | None = None
 
-    voclosporin_med_stopped_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_voclosporin_med_stopped: bool | None = None
     voclosporin_med_stopped_enddate: date | None = None
     review_comments: str | None = None
 
@@ -3523,9 +3465,7 @@ class VasculitisDetailRead(VasculitisDetailBase, HasId):
 class VasculitisMedsBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     review_date: date
-    avacopan_infsel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_avacopan_infsel: bool | None = None
     avacopan_start_date_1: date | None = None
     avacopan_end_date_1: date | None = None
     avacopan_dose_1: float | None = None
@@ -3535,9 +3475,7 @@ class VasculitisMedsBase(SQLModel):
     avacopan_start_date_3: date | None = None
     avacopan_end_date_3: date | None = None
     avacopan_dose_3: float | None = None
-    azathioprine_infsel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_azathioprine_infsel: bool | None = None
     azathioprine_start_date_1: date | None = None
     azathioprine_end_date_1: date | None = None
     azathioprine_dose_1: float | None = None
@@ -3547,9 +3485,7 @@ class VasculitisMedsBase(SQLModel):
     azathioprine_start_date_3: date | None = None
     azathioprine_end_date_3: date | None = None
     azathioprine_dose_3: float | None = None
-    cyclophosphamidetab_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_cyclophosphamidetab_sel: bool | None = None
     cyclophosphamidetab_start_date_1: date | None = None
     cyclophosphamidetab_end_date_1: date | None = None
     cyclophosphamidetab_dose_1: float | None = None
@@ -3559,9 +3495,7 @@ class VasculitisMedsBase(SQLModel):
     cyclophosphamidetab_start_date_3: date | None = None
     cyclophosphamidetab_end_date_3: date | None = None
     cyclophosphamidetab_dose_3: float | None = None
-    mycophenolate_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_mycophenolate_inf_sel: bool | None = None
     mycophenolate_start_date_1: date | None = None
     mycophenolate_end_date_1: date | None = None
     mycophenolate_dose_1: float | None = None
@@ -3571,9 +3505,7 @@ class VasculitisMedsBase(SQLModel):
     mycophenolate_start_date_3: date | None = None
     mycophenolate_end_date_3: date | None = None
     mycophenolate_dose_3: float | None = None
-    prednisolone_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_prednisolone_inf_sel: bool | None = None
     prednisolone_start_date_1: date | None = None
     prednisolone_end_date_1: date | None = None
     prednisolone_dose_1: float | None = None
@@ -3601,9 +3533,7 @@ class VasculitisMedsBase(SQLModel):
     dummy_title: date | None = None
     ivig_date: date | None = None
     ivig_inf_number: int | None = None
-    rituximab_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_rituximab_inf_sel: bool | None = None
     rituximab_date_1: date | None = None
     rituximab_dose_1: float | None = None
     rituximab_date_2: date | None = None
@@ -3620,9 +3550,7 @@ class VasculitisMedsBase(SQLModel):
     rituximab_dose_7: float | None = None
     rituximab_date_8: date | None = None
     rituximab_dose_8: float | None = None
-    obinutuzumab_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_obinutuzumab_inf_sel: bool | None = None
     obinutuzumab_date_1: date | None = None
     obinutuzumab_dose_1: float | None = None
     obinutuzumab_date_2: date | None = None
@@ -3639,9 +3567,7 @@ class VasculitisMedsBase(SQLModel):
     obinutuzumab_dose_7: float | None = None
     obinutuzumab_date_8: date | None = None
     obinutuzumab_dose_8: float | None = None
-    cyclophosphamide_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_cyclophosphamide_inf_sel: bool | None = None
     cyclophosphamide_date_1: date | None = None
     cyclophosphamide_dose_1: float | None = None
     cyclophosphamide_date_2: date | None = None
@@ -3658,9 +3584,7 @@ class VasculitisMedsBase(SQLModel):
     cyclophosphamide_dose_7: float | None = None
     cyclophosphamide_date_8: date | None = None
     cyclophosphamide_dose_8: float | None = None
-    methylprednisolone_inf_sel_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_methylprednisolone_inf_sel: bool | None = None
     methylprednisolone_date_1: date | None = None
     methylprednisolone_dose_1: float | None = None
     methylprednisolone_date_2: date | None = None
