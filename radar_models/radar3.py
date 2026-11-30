@@ -262,71 +262,39 @@ class BiomarkerSampleRead(BiomarkerSampleBase, HasId):
 class CakutClinicalPictureBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     clinical_picture_date: date | None = None
-    incontinent_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    voiding_difficulties_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    bladder_catheterisation_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    recurrent_uti_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    medication_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    dmsa_scan_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_incontinent: bool | None = None
+    has_voiding_difficulties: bool | None = None
+    has_bladder_catheterisation: bool | None = None
+    has_recurrent_uti: bool | None = None
+    has_medication: bool | None = None
+    has_dmsa_scan: bool | None = None
     dmsadate: date | None = None
     dmsafunctionright: int | None = None
     dmsafunctionleft: int | None = None
     dmsarep: str | None = None
-    mcug_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_mcug: bool | None = None
     mcug_date: date | None = None
-    vur_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_vur: bool | None = None
     vur_right_grade_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
     vur_left_grade_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
-    bladder_normal_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    urethralappearancenormal_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_bladder_normal: bool | None = None
+    is_urethral_appearance_normal: bool | None = None
     bladderrep: str | None = None
-    mag3_renogram_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_mag3_renogram: bool | None = None
     mag3_date: date | None = None
-    mag3_obstruction_left_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    mag3_obstruction_right_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_mag3_obstruction_left: bool | None = None
+    has_mag3_obstruction_right: bool | None = None
     mag3_differential_function_left: float | None = None
     mag3_differential_function_right: float | None = None
-    mag3_reflux_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_mag3_reflux: bool | None = None
     mag3_renogram_rep: str | None = None
-    videourodynamics_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_videourodynamics: bool | None = None
     videourodynamics_rep: str | None = None
-    uroflowmetry_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_uroflowmetry: bool | None = None
     uroflowmetry_rep: str | None = None
 
 
@@ -619,22 +587,14 @@ class CmvSummaryOptionRead(CmvSummaryOptionBase, HasId):
 
 class CmvAntiviralResistanceBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
-    cmv_antiviral_resistance_testing_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_cmv_antiviral_resistance_testing: bool | None = None
     cmv_antiviral_resistance_testing_date: date | None = None
     cmv_antiviral_resistance_testing_results: str | None = None
-    cmv_gene_mutation_testing_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_cmv_gene_mutation_testing: bool | None = None
     cmv_gene_mutation_testing_date: date | None = None
     cmv_gene_mutation_testing_results: str | None = None
-    mutation_ul54_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    mutation_ul97_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_mutation_ul54: bool | None = None
+    has_mutation_ul97: bool | None = None
 
 
 class CmvAntiviralResistance(CmvAntiviralResistanceBase, BigIntPK, table=True):
@@ -649,9 +609,7 @@ class CmvEpisodesBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     episode_start_date: date | None = None
     cmv_clinical_presentation_other: str | None = None
-    cmv_recurrence_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_cmv_recurrence: bool | None = None
     cmv_recurrence_date: date | None = None
     cmv_diagnosis_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
@@ -661,9 +619,7 @@ class CmvEpisodesBase(SQLModel):
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
     treatment_med_1_other: str | None = None
-    treatment_med_1_side_effects_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_treatment_med_1_side_effects: bool | None = None
     treatment_med_1_side_effects_comments: str | None = None
     treatment_med_1_max_daily_dose: float | None = None
     treatment_med_1_start_date: date | None = None
@@ -672,9 +628,7 @@ class CmvEpisodesBase(SQLModel):
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
     treatment_med_2_other: str | None = None
-    treatment_med_2_side_effects_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_treatment_med_2_side_effects: bool | None = None
     treatment_med_2_side_effects_comments: str | None = None
     treatment_med_2_max_daily_dose: float | None = None
     treatment_med_2_start_date: date | None = None
@@ -683,9 +637,7 @@ class CmvEpisodesBase(SQLModel):
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
     treatment_med_3_other: str | None = None
-    treatment_med_3_side_effects_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_treatment_med_3_side_effects: bool | None = None
     treatment_med_3_side_effects_comments: str | None = None
     treatment_med_3_max_daily_dose: float | None = None
     treatment_med_3_start_date: date | None = None
@@ -949,30 +901,18 @@ class CountryNationalityRead(CountryNationalityBase, HasId):
 class CystinosisVisitBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     visit_date: date
-    urine_measurement_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_urine_measurement: bool | None = None
     urine_output: float | None = None
-    voiding_overnight_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    is_voiding_overnight: bool | None = None
     continence_day_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
     fluid_intake: float | None = None
     admission_dehydration: int | None = None
-    constipation_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    diarrhea_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    nausea_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    vomiting_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_constipation: bool | None = None
+    has_diarrhea: bool | None = None
+    has_nausea: bool | None = None
+    has_vomiting: bool | None = None
     rickets_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -991,12 +931,8 @@ class CystinosisVisitBase(SQLModel):
     swallowing_difficulties_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
-    sight_impairment_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    photophobia_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_sight_impairment: bool | None = None
+    has_photophobia: bool | None = None
     photophobia_grade_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -1008,36 +944,18 @@ class CystinosisVisitBase(SQLModel):
     fev1: float | None = None
     vc: float | None = None
     snip: float | None = None
-    seizure_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    headache_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    muscle_weakness_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    learning_difficulties_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    cognitive_difficulties_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    movement_disorder_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    intracranial_hypertension_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    diabetes_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_seizure: bool | None = None
+    has_headache: bool | None = None
+    has_muscle_weakness: bool | None = None
+    has_learning_difficulties: bool | None = None
+    has_cognitive_difficulties: bool | None = None
+    has_movement_disorder: bool | None = None
+    has_intracranial_hypertension: bool | None = None
+    has_diabetes: bool | None = None
     thyroid_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
-    hypothyroidism_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_hypothyroidism: bool | None = None
     tanner_stage_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -1077,9 +995,7 @@ class CystinosisPaedVisitBase(CystinosisVisitBase):
     )
     height: float | None = None
     weight: float | None = None
-    failure_to_thrive_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_failure_to_thrive: bool | None = None
     growth_hormone_treatment_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -1092,20 +1008,12 @@ class CystinosisPaedVisitBase(CystinosisVisitBase):
     feeding_end_date_2: date | None = None
     feeding_start_date_3: date | None = None
     feeding_end_date_3: date | None = None
-    normal_food_orally_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    supplements_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
-    nose_snoring_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_normal_food_orally: bool | None = None
+    has_supplements: bool | None = None
+    has_nose_snoring: bool | None = None
     tonsillectomy_date: date | None = None
     adenoidectomy_date: date | None = None
-    severe_sight_impairment_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_severe_sight_impairment: bool | None = None
 
 
 class CystinosisPaedVisit(CystinosisPaedVisitBase, BigIntPK, table=True):
@@ -2045,17 +1953,13 @@ class LupusReviewBase(
     overlapclass_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
-    biopsyconfirmation_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_biopsy_confirmation: bool | None = None
     number_of_live_births: float | None = None
     flaredate_1: date | None = None
     flaredate_2: date | None = None
     flaredate_3: date | None = None
     pregancy_number: int | None = None
-    infusion_confirmation_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_infusion_confirmation: bool | None = None
     belimumab_inf_sel_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2076,9 +1980,7 @@ class LupusReviewBase(
     belimumab_inf_given_date_8: date | None = None
     belimumab_inf_dose_8: float | None = None
 
-    newmedconfirmation_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_new_med_confirmation: bool | None = None
     azathioprine_newmed_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2232,7 +2134,7 @@ class LupusReviewBase(
     voclosporin_newmed_startdate_4: date | None = None
     voclosporin_newmed_enddate_4: date | None = None
 
-    medstopped: str | None = None
+    has_med_stopped: bool | None = None
     azathioprine_med_stopped_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -2454,8 +2356,8 @@ class NurtureVisitBase(SQLModel):
     visit_date: date
     nurture_visit_number: int | None = None
     comorbidities: int | None = None
-    has_flu_vaccination: bool
-    has_pneumococcal_vaccination: bool
+    has_flu_vaccination: bool | None = None
+    has_pneumococcal_vaccination: bool | None = None
     has_admission: bool | None = None
     admission_number: int | None = None
     admission_emergency: int | None = None
@@ -3279,12 +3181,10 @@ class RituximabFollowUpAssessmentBase(SQLModel):
     visit_date: date
     visit_index: int = Field(foreign_key="option.id", sa_type=BigInteger)
     performance_status_index: int = Field(foreign_key="option.id", sa_type=BigInteger)
-    transplant_index: int = Field(foreign_key="option.id", sa_type=BigInteger)
-    haemodialysis_index: int = Field(foreign_key="option.id", sa_type=BigInteger)
-    peritoneal_dialysis_index: int = Field(foreign_key="option.id", sa_type=BigInteger)
-    immunosuppression_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_transplant: bool | None = None
+    has_haemodialysis: bool | None = None
+    has_peritoneal_dialysis: bool | None = None
+    has_immunosuppression: bool | None = None
     ciclosporin_index: int | None = Field(
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
@@ -3309,9 +3209,7 @@ class RituximabFollowUpAssessmentBase(SQLModel):
         default=None, foreign_key="option.id", sa_type=BigInteger
     )
     rituximab_administered: date | None = None
-    met_retreatment_criteria_index: int | None = Field(
-        default=None, foreign_key="option.id", sa_type=BigInteger
-    )
+    has_met_retreatment_criteria: bool | None = None
     immunosuppression_comments: str | None = None
 
 
@@ -3364,7 +3262,7 @@ class RituximabToxicityBase(SQLModel):
     # only filled in when drug_name_index is the "other" option
     other_drug: str | None = None
     dose: float | None = None  # mg
-    is_retreatment: bool
+    is_retreatment: bool | None = None
     other_toxicity: str | None = None
 
 

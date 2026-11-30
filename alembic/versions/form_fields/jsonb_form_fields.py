@@ -96,18 +96,26 @@ class Skip:
 SKIP = Skip()
 
 
-def is_ticked(value: Any) -> bool:
-    """Whether a checkbox list with one box is ticked: ["x"] is True, [] is
-    False. A missing box is not given to a cast, so its field takes the model's
-    default, False."""
-    if isinstance(value, str):
+_YES = {"y", "yes", "YES",'Yes'}
+_NO = {"n", "no", "NO",'No'}
+def yes_no(value: Any) -> bool | None:
+    """A yes/no answer as a bool: "y", "yes" and "YES" are True; "n", "no"
+    and "NO" are False. An empty answer (None, "" or only whitespace) is None.
+    Any other value is an error."""
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        if isinstance(value, bool):
+            return value
+        raise TypeError(f"expected a string, got {type(value).__name__},{value}")
+    value = value.strip()
+    if not value:
+        return None
+    if value in _YES:
         return True
-    if not isinstance(value, list):
-        raise TypeError(f"expected a list, got {type(value).__name__}")
-    if len(value) > 1:
-        raise ValueError(f"expected at most one answer, got {value!r}")
-    return bool(value)
-
+    if value in _NO:
+        return False
+    raise ValueError(f"expected one of y, n, yes, no, YES, NO, got {value!r}")
 
 def single_answer(value: Any) -> Any:
     """The answer of a checkbox list with one box, so it can be looked up as a
@@ -119,6 +127,23 @@ def single_answer(value: Any) -> Any:
     if len(value) > 1:
         raise ValueError(f"expected at most one answer, got {value!r}")
     return value[0] if value else None
+
+def single_answer_checkbox(value: Any) -> bool | None:
+    """The answer of a checkbox list with one box: "." or ["."] is True;
+    null, [null] and [] are None (not ticked). Any other answer is an error."""
+    if value is None:
+        answer = value
+    elif isinstance(value, list):
+        if len(value) > 1:
+            raise ValueError(f"expected at most one answer, got {value!r}")
+        answer = value[0] if value else None
+    else:
+        raise TypeError(f"expected a list, got {type(value).__name__}")
+    if answer is None:
+        return None
+    if answer == ".":
+        return True
+    raise ValueError(f'expected "." or null, got {answer!r}')
 
 
 def join_text(value: Any) -> str:
@@ -372,6 +397,11 @@ NURTURE_VISIT_FIELDS = {
     "medicine3": SKIP,
 }
 
+NURTURE_VISIT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "vaccinationFlu": yes_no,
+    "vaccinationPneumonia": yes_no,
+}
+
 HSP_ASSESSMENT_FIELDS = {
     "date": "assessment_date",
     "haematuria": "has_haematuria",
@@ -412,6 +442,10 @@ RITUXIMAB_TOXICITY_FIELDS = {
     "otherToxicity": "other_toxicity",
 }
 
+RITUXIMAB_TOXICITY_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "retreatment": yes_no,
+}
+
 ADVERSE_EVENT_FIELDS = {
     "date": "review_date",
     "hospitalisation": "has_hospitalisation",
@@ -434,6 +468,8 @@ ADVERSE_EVENT_FIELDS = {
 }
 
 ADVERSE_EVENT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "hospitalisation": yes_no,
+    "adverseEvents": yes_no,
     "otherTox": join_text,
 }
 
@@ -441,11 +477,11 @@ RITUXIMAB_FOLLOW_UP_ASSESSMENT_FIELDS = {
     "date": "visit_date",
     "visit": "visit_index",
     "performance": "performance_status_index",
-    "transplant": "transplant_index",
-    "haemodialysis": "haemodialysis_index",
-    "peritonealDialysis": "peritoneal_dialysis_index",
+    "transplant": "has_transplant",
+    "haemodialysis": "has_haemodialysis",
+    "peritonealDialysis": "has_peritoneal_dialysis",
     "medication": RituximabFollowUpAssessmentOption,
-    "immunos": "immunosuppression_index",
+    "immunos": "has_immunosuppression",
     "immunosCicl": "ciclosporin_index",
     "ciclDate": "ciclosporin_administered",
     "immunosTacr": "tacrolimus_index",
@@ -458,11 +494,16 @@ RITUXIMAB_FOLLOW_UP_ASSESSMENT_FIELDS = {
     "predDate": "prednisolone_administered",
     "immunosRitux": "rituximab_index",
     "rituxDate": "rituximab_administered",
-    "rituxRetreat": "met_retreatment_criteria_index",
+    "rituxRetreat": "has_met_retreatment_criteria",
     "immunosComment": "immunosuppression_comments",
 }
 
 RITUXIMAB_FOLLOW_UP_ASSESSMENT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "transplant": yes_no,
+    "haemodialysis": yes_no,
+    "peritonealDialysis": yes_no,
+    "immunos": yes_no,
+    "rituxRetreat": yes_no,
     "immunosCicl": single_answer,
     "immunosTacr": single_answer,
     "immunosCyclo": single_answer,
@@ -489,6 +530,15 @@ SAMPLE_INVENTORY_FIELDS = {
     "sputumDate": "sputum_date",
     "faeces": "has_faeces_sample",
     "faecesDate": "faeces_date",
+}
+
+SAMPLE_INVENTORY_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "urine": yes_no,
+    "serum": yes_no,
+    "plasma": yes_no,
+    "dna": yes_no,
+    "sputum": yes_no,
+    "faeces": yes_no,
 }
 
 IGA_RESEARCH_FIELDS = {
@@ -590,22 +640,22 @@ CKD_AFRICA_RISK_FACTOR_FIELDS = {
 }
 CYSTINOSIS_VISIT_FIELDS = {
     "date": "visit_date",
-    "urinemeasurement": "urine_measurement_index",
+    "urinemeasurement": "has_urine_measurement",
     "urineoutput": "urine_output",
-    "voidingovernight": "voiding_overnight_index",
+    "voidingovernight": "is_voiding_overnight",
     "continentday": "continence_day_index",
     "fluidintake": "fluid_intake",
     "admdehydrate": "admission_dehydration",
-    "constipation": "constipation_index",
-    "diarrhoea": "diarrhea_index",
-    "nausea": "nausea_index",
-    "vomiting": "vomiting_index",
+    "constipation": "has_constipation",
+    "diarrhoea": "has_diarrhea",
+    "nausea": "has_nausea",
+    "vomiting": "has_vomiting",
     "rickets": "rickets_index",
     "kyphoscoliosis": "kyphoscoliosis_index",
     "fractures": "fractures_index",
     "jointsurgery": "joint_surgery_index",
     "musclestrength": "muscle_strength_index",
-    "photophobia": "photophobia_index",
+    "photophobia": "has_photophobia",
     "photophobiagrading": "photophobia_grade_index",
     "kdate": "keratoplasty_date",
     "acuity": "acuity",
@@ -615,16 +665,16 @@ CYSTINOSIS_VISIT_FIELDS = {
     "fev": "fev1",
     "vc": "vc",
     "snip": "snip",
-    "seizures": "seizure_index",
-    "headaches": "headache_index",
-    "muscleweakness": "muscle_weakness_index",
-    "learningdifficulties": "learning_difficulties_index",
-    "cognitivedefect": "cognitive_difficulties_index",
-    "movementdisorder": "movement_disorder_index",
-    "intracranialhypertension": "intracranial_hypertension_index",
-    "diabetes": "diabetes_index",
+    "seizures": "has_seizure",
+    "headaches": "has_headache",
+    "muscleweakness": "has_muscle_weakness",
+    "learningdifficulties": "has_learning_difficulties",
+    "cognitivedefect": "has_cognitive_difficulties",
+    "movementdisorder": "has_movement_disorder",
+    "intracranialhypertension": "has_intracranial_hypertension",
+    "diabetes": "has_diabetes",
     "thyroidstate": "thyroid_index",
-    "hyperparathyroidism": "hypothyroidism_index",
+    "hyperparathyroidism": "has_hypothyroidism",
     "tannerstage": "tanner_stage_index",
     "wccystine": "wc_cystine",
     "wccystinedate": "wc_cystine_date",
@@ -633,12 +683,31 @@ CYSTINOSIS_VISIT_FIELDS = {
     "cystlastdosehrs": "cysteamine_hrs_since_last_dose",
 }
 
+CYSTINOSIS_VISIT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "urinemeasurement": yes_no,
+    "voidingovernight": yes_no,
+    "constipation": yes_no,
+    "diarrhoea": yes_no,
+    "nausea": yes_no,
+    "vomiting": yes_no,
+    "photophobia": yes_no,
+    "seizures": yes_no,
+    "headaches": yes_no,
+    "muscleweakness": yes_no,
+    "learningdifficulties": yes_no,
+    "cognitivedefect": yes_no,
+    "movementdisorder": yes_no,
+    "intracranialhypertension": yes_no,
+    "diabetes": yes_no,
+    "hyperparathyroidism": yes_no,
+}
+
 CYSTINOSIS_PAED_VISIT_FIELDS = {
     **CYSTINOSIS_VISIT_FIELDS,
     "visit": "cystinosis_paed_visit_number_index",
     "height": "height",
     "weight": "weight",
-    "failuretothrive": "failure_to_thrive_index",
+    "failuretothrive": "has_failure_to_thrive",
     "enteralfeeding": "enteral_feeding_index",
     "feedingstartdate1": "feeding_start_date_1",
     "feedingendtdate1": "feeding_end_date_1",
@@ -647,20 +716,27 @@ CYSTINOSIS_PAED_VISIT_FIELDS = {
     "feedingstartdate3": "feeding_start_date_3",
     "feedingendtdate3": "feeding_end_date_3",
     "usedtoadminister": CystinosisPaedVisitOption,
-    "normalfoodorally": "normal_food_orally_index",
-    "supplements": "supplements_index",
+    "normalfoodorally": "has_normal_food_orally",
+    "supplements": "has_supplements",
     "growthhormonetreatment": "growth_hormone_treatment_index",
     "swallowing difficulty": "swallowing_difficulties_index",
-    "nosesnoring": "nose_snoring_index",
+    "nosesnoring": "has_nose_snoring",
     "tonsilectomydate": "tonsillectomy_date",
     "adenoidectomydate": "adenoidectomy_date",
-    "sightimpair": "sight_impairment_index",
-    "severesightimpair": "severe_sight_impairment_index",
+    "sightimpair": "has_sight_impairment",
+    "severesightimpair": "has_severe_sight_impairment",
 }
 
 CYSTINOSIS_PAED_VISIT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    **CYSTINOSIS_VISIT_FIELDS_CAST,
     "intrar": to_text,
     "intral": to_text,
+    "failuretothrive": yes_no,
+    "normalfoodorally": yes_no,
+    "supplements": yes_no,
+    "nosesnoring": yes_no,
+    "sightimpair": yes_no,
+    "severesightimpair": yes_no,
 }
 
 CYSTINOSIS_ADULT_VISIT_FIELDS = {
@@ -675,8 +751,13 @@ CYSTINOSIS_ADULT_VISIT_FIELDS = {
     "musclestrengthwrist": "wrist_strength",
     "swallowingdifficulty": "swallowing_difficulties_index",
     "swallowingdifficultydetail": "swallowing_difficulties_detail",
-    "visualimpair": "sight_impairment_index",
+    "visualimpair": "has_sight_impairment",
     "cognitivedefectmmsescore": "cognitive_difficulties_score",
+}
+
+CYSTINOSIS_ADULT_VISIT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    **CYSTINOSIS_VISIT_FIELDS_CAST,
+    "visualimpair": yes_no,
 }
 
 PROCEDURE_FIELDS = {
@@ -887,40 +968,60 @@ VAS_MEDS_CASTS = {
 
 CAKUT_FIELDS = {
     "date": "clinical_picture_date",
-    "incontinent": "incontinent_index",
+    "incontinent": "is_incontinent",
     "incontinenttime": CakutClinicalPictureOption,
-    "voidingdifficulties ": "voiding_difficulties_index",
-    "bladdercatheterisation": "bladder_catheterisation_index",
+    "voidingdifficulties ": "has_voiding_difficulties",
+    "bladdercatheterisation": "has_bladder_catheterisation",
     "bladdercatheterisationtype": CakutClinicalPictureOption,
-    "Recurrentuti": "recurrent_uti_index",
-    "medication": "medication_index",
+    "Recurrentuti": "has_recurrent_uti",
+    "medication": "has_medication",
     "medlist": CakutClinicalPictureOption,
-    "dmsascan": "dmsa_scan_index",
+    "dmsascan": "has_dmsa_scan",
     "dmsadate": "dmsadate",
     "dmsafunctionright": "dmsafunctionright",
     "dmsafunctionleft": "dmsafunctionleft",
     "dmsarep": "dmsarep",
-    "mcug": "mcug_index",
+    "mcug": "has_mcug",
     "mcugdate": "mcug_date",
-    "vur": "vur_index",
+    "vur": "has_vur",
     "vurrightgrade": "vur_right_grade_index",
     "vurleftgrade": "vur_left_grade_index",
-    "bladdernormal": "bladder_normal_index",
-    "urethralappearancenormal": "urethralappearancenormal_index",
+    "bladdernormal": "is_bladder_normal",
+    "urethralappearancenormal": "is_urethral_appearance_normal",
     "bladderrep": "bladderrep",
-    "mag3renogram": "mag3_renogram_index",
+    "mag3renogram": "has_mag3_renogram",
     "mag3date": "mag3_date",
-    "mag3obstructionleft": "mag3_obstruction_left_index",
-    "mag3obstructionright": "mag3_obstruction_right_index",
+    "mag3obstructionleft": "has_mag3_obstruction_left",
+    "mag3obstructionright": "has_mag3_obstruction_right",
     "mag3differentialfunctionleft": "mag3_differential_function_left",
     "mag3differentialfunctionright": "mag3_differential_function_right",
-    "mag3reflux": "mag3_reflux_index",
+    "mag3reflux": "has_mag3_reflux",
     "mag3renogramrep": "mag3_renogram_rep",
-    "videourodynamics": "videourodynamics_index",
+    "videourodynamics": "has_videourodynamics",
     "videourodynamicsrep": "videourodynamics_rep",
-    "uroflowmetry": "uroflowmetry_index",
+    "uroflowmetry": "has_uroflowmetry",
     "uroflowmetryrep": "uroflowmetry_rep",
 }
+
+CAKUT_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "incontinent": yes_no,
+    "voidingdifficulties ": yes_no,
+    "bladdercatheterisation": yes_no,
+    "Recurrentuti": yes_no,
+    "medication": yes_no,
+    "dmsascan": yes_no,
+    "mcug": yes_no,
+    "vur": yes_no,
+    "bladdernormal": yes_no,
+    "urethralappearancenormal": yes_no,
+    "mag3renogram": yes_no,
+    "mag3obstructionleft": yes_no,
+    "mag3obstructionright": yes_no,
+    "mag3reflux": yes_no,
+    "videourodynamics": yes_no,
+    "uroflowmetry": yes_no,
+}
+
 CAKUT_SURG_FIELDS = {
     "proceduretype": "procedure_type_index",
     "proceduredate": "procedure_date",
@@ -1046,12 +1147,12 @@ LUPUS_REVIEW_FIELDS = {
     "livebirthsnumber": "number_of_live_births",
     "lnclass": "inclass_index",
     "lnoverlapclass": "overlapclass_index",
-    "biopsyconfirmation": "biopsyconfirmation_index",
+    "biopsyconfirmation": "has_biopsy_confirmation",
     "lnflaredate1": "flaredate_1",
     "lnflaredate2": "flaredate_2",
     "lnflaredate3": "flaredate_3",
     "pregnancynumber": "pregancy_number",
-    "infusionconfirmation": "infusion_confirmation_index",
+    "infusionconfirmation": "has_infusion_confirmation",
     "belimumabinfsel": "belimumab_inf_sel_index",
     "belimumabinfgivendate1": "belimumab_inf_given_date_1",
     "belimumabinfdose1": "belimumab_inf_dose_1",
@@ -1069,7 +1170,7 @@ LUPUS_REVIEW_FIELDS = {
     "belimumabinfdose7": "belimumab_inf_dose_7",
     "belimumabinfgivendate8": "belimumab_inf_given_date_8",
     "belimumabinfdose8": "belimumab_inf_dose_8",
-    "newmedconfirmation": "newmedconfirmation_index",
+    "newmedconfirmation": "has_new_med_confirmation",
     "azathioprinenewmed": "azathioprine_newmed_index",
     "azathioprineindication1": "azathioprine_indication_1_index",
     "azathioprinenewmedstartdate1": "azathioprine_newmed_startdate_1",
@@ -1168,7 +1269,7 @@ LUPUS_REVIEW_FIELDS = {
     "voclosporinnewmedenddate3": "voclosporin_newmed_enddate_3",
     "voclosporinnewmedstartdate4": "voclosporin_newmed_startdate_4",
     "voclosporinnewmedenddate4": "voclosporin_newmed_enddate_4",
-    "medstopped": "medstopped",
+    "medstopped": "has_med_stopped",
     "azathioprinemedstopped": "azathioprine_med_stopped_index",
     "azathioprinemedstoppedenddate": "azathioprine_med_stopped_enddate",
     "belimumabmedstopped": "belimumab_med_stopped_index",
@@ -1197,6 +1298,10 @@ LUPUS_REVIEW_FIELDS = {
 }
 
 LUPUS_REVIEW_CASTS = {
+    "biopsyconfirmation": yes_no,
+    "infusionconfirmation": yes_no,
+    "newmedconfirmation": yes_no,
+    "medstopped": yes_no,
     "cyclophosphamideinfsel": single_answer,
     "methylprednisoloneinfsel": single_answer,
     "rituximabinfsel": single_answer,
@@ -1249,15 +1354,23 @@ CMV_SUMMARY_FIELDS = {
 }
 
 CMV_ANTIVIRAL_RESISTANCE_FIELDS = {
-    "cmvantiviralresistancetesting": "cmv_antiviral_resistance_testing_index",
+    "cmvantiviralresistancetesting": "has_cmv_antiviral_resistance_testing",
     "cmvantiviralresistancetestingdate": "cmv_antiviral_resistance_testing_date",
     "cmvantiviralresistancetestingresults": "cmv_antiviral_resistance_testing_results",
-    "cmvgenemutationtesting": "cmv_gene_mutation_testing_index",
+    "cmvgenemutationtesting": "has_cmv_gene_mutation_testing",
     "cmvgenemutationtestingdate": "cmv_gene_mutation_testing_date",
     "cmvgenemutationtestingresults": "cmv_gene_mutation_testing_results",
-    "mutationul54": "mutation_ul54_index",
-    "mutationul97": "mutation_ul97_index",
+    "mutationul54": "has_mutation_ul54",
+    "mutationul97": "has_mutation_ul97",
 }
+
+CMV_ANTIVIRAL_RESISTANCE_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "cmvantiviralresistancetesting": yes_no,
+    "cmvgenemutationtesting": yes_no,
+    "mutationul54": yes_no,
+    "mutationul97": yes_no,
+}
+
 CORE_DATA_CHECK_FIELDS = {
     "date": "data_check_date",
     "diagnosis": "diagnosis_index",
@@ -1276,28 +1389,28 @@ CMV_EPISODES_FIELDS = {
     "episodestartdate": "episode_start_date",
     "cmvclinicalpresentation": CmvEpisodesOption,
     "cmvclinicalpresentationother": "cmv_clinical_presentation_other",
-    "cmvrecurrence": "cmv_recurrence_index",
+    "cmvrecurrence": "has_cmv_recurrence",
     "cmvrecurrencedate": "cmv_recurrence_date",
     "cmvdiagnosis": "cmv_diagnosis_index",
     "immunobeforecmv": CmvEpisodesOption,
     "immunobeforecmvother": "immunosuppression_before_cmv_other",
     "treatmed1": "treatment_med_1_index",
     "treatmed1other": "treatment_med_1_other",
-    "treatmed1sideeffects": "treatment_med_1_side_effects_index",
+    "treatmed1sideeffects": "has_treatment_med_1_side_effects",
     "treatmed1sideeffectscomments": "treatment_med_1_side_effects_comments",
     "treatmed1maxdailydose": "treatment_med_1_max_daily_dose",
     "treatmedstartdate1": "treatment_med_1_start_date",
     "treatmedendtdate1": "treatment_med_1_end_date",
     "treatmed2": "treatment_med_2_index",
     "treatmed2other": "treatment_med_2_other",
-    "treatmed2sideeffects": "treatment_med_2_side_effects_index",
+    "treatmed2sideeffects": "has_treatment_med_2_side_effects",
     "treatmed2sideeffectscomments": "treatment_med_2_side_effects_comments",
     "treatmed2maxdailydose": "treatment_med_2_max_daily_dose",
     "treatmedstartdate2": "treatment_med_2_start_date",
     "treatmedendtdate2": "treatment_med_2_end_date",
     "treatmed3": "treatment_med_3_index",
     "treatmed3other": "treatment_med_3_other",
-    "treatmed3sideeffects": "treatment_med_3_side_effects_index",
+    "treatmed3sideeffects": "has_treatment_med_3_side_effects",
     "treatmed3sideeffectscomments": "treatment_med_3_side_effects_comments",
     "treatmed3maxdailydose": "treatment_med_3_max_daily_dose",
     "treatmedstartdate3": "treatment_med_3_start_date",
@@ -1313,6 +1426,13 @@ CMV_EPISODES_FIELDS = {
     "cmvoutcome6mnth": "cmv_outcome_6_month_index",
     "cmvoutcome12month": "cmv_outcome_12_month_index",
     "cmvoutcomecomments": "cmv_outcome_comments",
+}
+
+CMV_EPISODES_FIELDS_CAST: dict[str, Callable[[Any], Any]] = {
+    "cmvrecurrence": yes_no,
+    "treatmed1sideeffects": yes_no,
+    "treatmed2sideeffects": yes_no,
+    "treatmed3sideeffects": yes_no,
 }
 STATUS_CHANGE_FIELDS = {
     "date": "data_checked_date",
@@ -1387,11 +1507,11 @@ FORMS = {
     10: (PAM, PAM_FIELDS, {}),
     11: (TubeSample, TUBE_SAMPLE_FIELDS, {}),
     12: (SocioEconomic, SOCIOECONOMIC_FIELDS, SOCIOECONOMIC_FIELDS_CAST),
-    13: (NurtureVisit, NURTURE_VISIT_FIELDS, {}),
+    13: (NurtureVisit, NURTURE_VISIT_FIELDS, NURTURE_VISIT_FIELDS_CAST),
     15: (HSPAssessment, HSP_ASSESSMENT_FIELDS, {}),
     14: (DentAndLoweAssessment, DENT_AND_LOWE_FIELDS, {}),
     16: (CalciphylaxisAssessment, CALCIPHYLAXIS_ASSESSMENT_FIELDS, {}),
-    17: (RituximabToxicity, RITUXIMAB_TOXICITY_FIELDS, {}),
+    17: (RituximabToxicity, RITUXIMAB_TOXICITY_FIELDS, RITUXIMAB_TOXICITY_FIELDS_CAST),
     18: (AdverseEvent, ADVERSE_EVENT_FIELDS, ADVERSE_EVENT_FIELDS_CAST),
     19: (
         RituximabFollowUpAssessment,
@@ -1410,20 +1530,28 @@ FORMS = {
         CYSTINOSIS_PAED_VISIT_FIELDS,
         CYSTINOSIS_PAED_VISIT_FIELDS_CAST,
     ),
-    34: (CystinosisAdultVisit, CYSTINOSIS_ADULT_VISIT_FIELDS, {}),
+    34: (
+        CystinosisAdultVisit,
+        CYSTINOSIS_ADULT_VISIT_FIELDS,
+        CYSTINOSIS_ADULT_VISIT_FIELDS_CAST,
+    ),
     35: (Procedure, PROCEDURE_FIELDS, {}),
     36: (CancerTumour, CANCER_TUMOUR_FIELDS, {}),
     37: (ClinicalLetter, CLINICAL_LETTER_FIELDS, {}),
     38: (Avacopan, AVACOPAN_FIELDS, {}),
     39: (VasculitisDetail, VAS_DETAIL_FIELDS, {}),
     40: (VasculitisMeds, VAS_MEDS_FIELDS, VAS_MEDS_CASTS),
-    41: (CakutClinicalPicture, CAKUT_FIELDS, {}),
+    41: (CakutClinicalPicture, CAKUT_FIELDS, CAKUT_FIELDS_CAST),
     42: (CakutSurginter, CAKUT_SURG_FIELDS, {}),
     43: (LupusReview, LUPUS_REVIEW_FIELDS, LUPUS_REVIEW_CASTS),
     44: (NonRenalPath, NON_RENAL_PATH_FIELDS, {}),
     45: (CmvSummary, CMV_SUMMARY_FIELDS, {}),
-    46: (CmvAntiviralResistance, CMV_ANTIVIRAL_RESISTANCE_FIELDS, {}),
-    47: (CmvEpisodes, CMV_EPISODES_FIELDS, {}),
+    46: (
+        CmvAntiviralResistance,
+        CMV_ANTIVIRAL_RESISTANCE_FIELDS,
+        CMV_ANTIVIRAL_RESISTANCE_FIELDS_CAST,
+    ),
+    47: (CmvEpisodes, CMV_EPISODES_FIELDS, CMV_EPISODES_FIELDS_CAST),
     48: (CoreDataCheck, CORE_DATA_CHECK_FIELDS, {}),
     49: (StatusChange, STATUS_CHANGE_FIELDS, {}),
     50: (SecondaryDiagnosisHypertension, SECONDARY_DIAGNOSIS_HYPERTENSION_FIELDS, {}),
@@ -1434,4 +1562,116 @@ FORMS = {
 
 SKIPPED_FORMS=[
     'rituximab-visits','test2','cysttest','cyst2','cyst3'
+]
+
+SKIPPED_GROUPS= [
+    "cakutclinicalpicture.bladdercatheterisation",
+    "cakutclinicalpicture.bladdernormal",
+    "cakutclinicalpicture.dmsascan",
+    "cakutclinicalpicture.incontinent",
+    "cakutclinicalpicture.mag3obstructionleft",
+    "cakutclinicalpicture.mag3obstructionright",
+    "cakutclinicalpicture.mag3reflux",
+    "cakutclinicalpicture.mag3renogram",
+    "cakutclinicalpicture.mcug",
+    "cakutclinicalpicture.medication",
+    "cakutclinicalpicture.Recurrentuti",
+    "cakutclinicalpicture.urethralappearancenormal",
+    "cakutclinicalpicture.uroflowmetry",
+    "cakutclinicalpicture.videourodynamics",
+    "cakutclinicalpicture.voidingdifficulties",
+    "cakutclinicalpicture.vur",
+    "cmvantiviralresistance.cmvantiviralresistancetesting",
+    "cmvantiviralresistance.cmvgenemutationtesting",
+    "cmvantiviralresistance.mutationul54",
+    "cmvantiviralresistance.mutationul97",
+    "cmvepisodes.cmvrecurrence",
+    "cmvepisodes.treatmed1sideeffects",
+    "cmvepisodes.treatmed2sideeffects",
+    "cmvepisodes.treatmed3sideeffects",
+    "cystadult.cognitivedefect",
+    "cystadult.constipation",
+    "cystadult.diabetes",
+    "cystadult.diarrhoea",
+    "cystadult.headaches",
+    "cystadult.hyperparathyroidism",
+    "cystadult.intracranialhypertension",
+    "cystadult.learningdifficulties",
+    "cystadult.movementdisorder",
+    "cystadult.muscleweakness",
+    "cystadult.nausea",
+    "cystadult.photophobia",
+    "cystadult.seizures",
+    "cystadult.urinemeasurement",
+    "cystadult.visualimpair",
+    "cystadult.voidingovernight",
+    "cystadult.vomiting",
+    "igan-inventory.dna",
+    "igan-inventory.faeces",
+    "igan-inventory.plasma",
+    "igan-inventory.serum",
+    "igan-inventory.sputum",
+    "igan-inventory.urine",
+    "lupusreview.biopsyconfirmation",
+    "lupusreview.infusionconfirmation",
+    "lupusreview.medstopped",
+    "lupusreview.newmedconfirmation",
+    "nurtureckd.vaccinationFlu",
+    "nurtureckd.vaccinationPneumonia",
+    "observation.7",
+    "paedcyst.cognitivedefect",
+    "paedcyst.constipation",
+    "paedcyst.diabetes",
+    "paedcyst.diarrhoea",
+    "paedcyst.failuretothrive",
+    "paedcyst.headaches",
+    "paedcyst.hyperparathyroidism",
+    "paedcyst.intracranialhypertension",
+    "paedcyst.learningdifficulties",
+    "paedcyst.movementdisorder",
+    "paedcyst.muscleweakness",
+    "paedcyst.nausea",
+    "paedcyst.normalfoodorally",
+    "paedcyst.nosesnoring",
+    "paedcyst.photophobia",
+    "paedcyst.seizures",
+    "paedcyst.severesightimpair",
+    "paedcyst.sightimpair",
+    "paedcyst.supplements",
+    "paedcyst.urinemeasurement",
+    "paedcyst.voidingovernight",
+    "paedcyst.vomiting",
+    "renalgenetics.bap1test",
+    "renalgenetics.fhtest",
+    "renalgenetics.flcntest",
+    "renalgenetics.mettest",
+    "renalgenetics.mitftest",
+    "renalgenetics.othertest",
+    "renalgenetics.ptentest",
+    "renalgenetics.sdhatest",
+    "renalgenetics.sdhbtest",
+    "renalgenetics.sdhctest",
+    "renalgenetics.sdhdtest",
+    "renalgenetics.vhltest",
+    "rituximab-administration.retreatment",
+    "rituximab-adverse-events.adverseEvents",
+    "rituximab-adverse-events.hospitalisation",
+    "rituximab-assessment.haemodialysis",
+    "rituximab-assessment.immunos",
+    "rituximab-assessment.peritonealDialysis",
+    "rituximab-assessment.rituxRetreat",
+    "rituximab-assessment.transplant",
+    "test2.bap1test",
+    "test2.fhtest",
+    "test2.flcntest",
+    "test2.mettest",
+    "test2.mitftest",
+    "test2.othertest",
+    "test2.ptentest",
+    "test2.sdhatest",
+    "test2.sdhbtest",
+    "test2.sdhctest",
+    "test2.sdhdtest",
+    "test2.vhltest",
+    "cakutclinicalpicture.voidingdifficulties"
 ]
