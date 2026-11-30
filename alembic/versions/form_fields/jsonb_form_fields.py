@@ -31,7 +31,7 @@ from radar_models.radar3 import (
     EQ5DY,
     HADS,
     IPOS,
-    PAM,
+
     AdditionalInvestigations,
     AdultEQ5D5L,
     AdverseEvent,
