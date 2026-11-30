@@ -1726,7 +1726,7 @@ FORMS = {
     7: (NurtureFamilyHistory, NURTURE_FAMILY_HISTORY_FIELDS, {}),
     8: (HADS, HADS_FIELDS, {}),
     9: (IPOS, IPOS_FIELDS, IPOS_FIELDS_CAST),
-    10: (PAM, PAM_FIELDS, {}),
+    #10: (PAM, PAM_FIELDS, {}),
     11: (TubeSample, TUBE_SAMPLE_FIELDS, {}),
     12: (SocioEconomic, SOCIOECONOMIC_FIELDS, SOCIOECONOMIC_FIELDS_CAST),
     13: (NurtureVisit, NURTURE_VISIT_FIELDS, NURTURE_VISIT_FIELDS_CAST),
@@ -1782,7 +1782,7 @@ FORMS = {
     53: (AdditionalInvestigations, ADDITIONAL_INVESTIGATIONS_FIELDS, {}),
 }
 
-SKIPPED_FORMS = ["rituximab-visits", "test2", "cysttest", "cyst2", "cyst3"]
+SKIPPED_FORMS = ["rituximab-visits", "test2", "cysttest", "cyst2", "cyst3", "pam"]
 
 SKIPPED_GROUPS = [
     "cakutclinicalpicture.bladdercatheterisation",

@@ -2428,30 +2428,30 @@ class PaedsCHU9DRead(PaedsCHU9DBase, HasId):
     pass
 
 
-class PAMBase(SQLModel):
-    patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
-    assessment_date: date
-    pam_q1_index: int
-    pam_q2_index: int
-    pam_q3_index: int
-    pam_q4_index: int
-    pam_q5_index: int
-    pam_q6_index: int
-    pam_q7_index: int
-    pam_q8_index: int
-    pam_q9_index: int
-    pam_q10_index: int
-    pam_q11_index: int
-    pam_q12_index: int
-    pam_q13_index: int
-
-
-class PAM(PAMBase, BigIntPK, table=True):
-    __tablename__ = "pam"
-
-
-class PAMRead(PAMBase, HasId):
-    pass
+# class PAMBase(SQLModel):
+#     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
+#     assessment_date: date
+#     pam_q1_index: int
+#     pam_q2_index: int
+#     pam_q3_index: int
+#     pam_q4_index: int
+#     pam_q5_index: int
+#     pam_q6_index: int
+#     pam_q7_index: int
+#     pam_q8_index: int
+#     pam_q9_index: int
+#     pam_q10_index: int
+#     pam_q11_index: int
+#     pam_q12_index: int
+#     pam_q13_index: int
+#
+#
+# class PAM(PAMBase, BigIntPK, table=True):
+#     __tablename__ = "pam"
+#
+#
+# class PAMRead(PAMBase, HasId):
+#     pass
 
 
 class ParentalConsanguinityBase(SQLModel):
