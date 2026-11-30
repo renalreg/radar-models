@@ -1432,9 +1432,6 @@ FORMS = {
     53: (AdditionalInvestigations, ADDITIONAL_INVESTIGATIONS_FIELDS, {}),
 }
 
-
-# dropped form 20 (rituximab-visits): 0 entries not copied, no radar 3 model
-# dropped form 28 (test2): 0 entries not copied, no radar 3 model
-# dropped form 30 (cysttest): 0 entries not copied, no radar 3 model
-# dropped form 31 (cyst2): 0 entries not copied, no radar 3 model
-# dropped form 32 (cyst3): 0 entries not copied, no radar 3 model
+SKIPPED_FORMS=[
+    'rituximab-visits','test2','cysttest','cyst2','cyst3'
+]
