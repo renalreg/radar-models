@@ -3471,7 +3471,7 @@ class VasculitisDetailRead(VasculitisDetailBase, HasId):
 class VasculitisMedsBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     review_date: date
-    is_avacopan_infsel: bool | None = None
+    is_avacopan_inf_sel: bool | None = None
     avacopan_start_date_1: date | None = None
     avacopan_end_date_1: date | None = None
     avacopan_dose_1: float | None = None
@@ -3481,7 +3481,7 @@ class VasculitisMedsBase(SQLModel):
     avacopan_start_date_3: date | None = None
     avacopan_end_date_3: date | None = None
     avacopan_dose_3: float | None = None
-    is_azathioprine_infsel: bool | None = None
+    is_azathioprine_inf_sel: bool | None = None
     azathioprine_start_date_1: date | None = None
     azathioprine_end_date_1: date | None = None
     azathioprine_dose_1: float | None = None
