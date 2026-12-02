@@ -38,12 +38,12 @@ class AdultEQ5D5LBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     assessment_date: date
     age: int
-    gender_index: int
-    mobility_index: int
-    self_care_index: int
-    usual_activities_index: int
-    pain_discomfort_index: int
-    anxiety_depression_index: int
+    gender_index: int = Field(foreign_key="option.id")
+    mobility_index: int = Field(foreign_key="option.id")
+    self_care_index: int = Field(foreign_key="option.id")
+    usual_activities_index: int = Field(foreign_key="option.id")
+    pain_discomfort_index: int = Field(foreign_key="option.id")
+    anxiety_depression_index: int = Field(foreign_key="option.id")
     health: int
 
 
@@ -1224,12 +1224,12 @@ class EQ5DYBase(SQLModel):
     patient_id: int = Field(foreign_key="patient.id", sa_type=BigInteger)
     assessment_date: date
     age: int
-    gender_index: int
-    mobility_index: int
-    self_care_index: int
-    usual_activities_index: int
-    pain_discomfort_index: int
-    anxiety_depression_index: int
+    gender_index: int = Field(foreign_key="option.id")
+    mobility_index: int = Field(foreign_key="option.id")
+    self_care_index: int = Field(foreign_key="option.id")
+    usual_activities_index: int = Field(foreign_key="option.id")
+    pain_discomfort_index: int = Field(foreign_key="option.id")
+    anxiety_depression_index: int = Field(foreign_key="option.id")
     health: int
 
 
