@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/renalreg/radar-models/compare/v1.3.0...v1.4.0) (2026-12-17)
+
+
+### Features
+
+* **RD-30:** RADAR Models - Update Deps ([#34](https://github.com/renalreg/radar-models/issues/34)) ([d43d2cc](https://github.com/renalreg/radar-models/commit/d43d2ccda4a8b0fd0370a5992cbd7692fe8078b4))
+
 ## [1.3.0](https://github.com/renalreg/radar-models/compare/v1.2.0...v1.3.0) (2026-04-17)
 
 
